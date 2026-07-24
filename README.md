@@ -1,11 +1,10 @@
-# Advanced Voice Assistant
+# Advanced Weather App
 
 **Submitted by:** Rohan
 **Track:** Python Programming
-**Task:** 1 — Voice Assistant (Advanced Tier)
+**Task:** 4 — Weather App (Advanced Tier)
 
-A Python voice assistant supporting natural language commands, live weather,
-email sending, reminders, and general knowledge Q&A.
+A tkinter GUI weather app with icons, hourly/daily forecasts, and a unit toggle.
 
 ## Setup
 
@@ -13,66 +12,35 @@ email sending, reminders, and general knowledge Q&A.
    ```
    pip install -r requirements.txt
    ```
-   On Windows, if `pyaudio` fails to install:
-   ```
-   pip install pipwin
-   pipwin install pyaudio
-   ```
 
-2. Edit `config.json`:
-   - `openweathermap_api_key`: get a free key at https://openweathermap.org/api
-   - `email.sender_address` / `email.app_password`: use a **dummy/test** Gmail
-     account. Generate an App Password at
-     https://myaccount.google.com/apppasswords (requires 2-Step Verification).
+2. Get a free API key at https://openweathermap.org/api and put it in
+   `config.json`:
+   ```json
+   { "openweathermap_api_key": "your_key_here" }
+   ```
+   Note: newly created OpenWeatherMap keys can take up to a couple of hours
+   to activate.
 
 3. Run:
    ```
-   python main.py
+   python weather_gui.py
    ```
 
-## Example commands
+## Features
 
-- "hello"
-- "what time is it"
-- "what's the date today"
-- "search for python tutorials"
-- "what's the weather like in London"
-- "remind me to check the oven in 10 minutes"
-- "send an email"
-- "who created python" (general knowledge)
-- "add a command" (teach a new custom phrase/response)
-- "exit"
+- City search with "Get Weather" button
+- **Use My Location** button - auto-detects your city via IP address (ipinfo.io)
+- Current conditions with weather icon, temperature, humidity, wind
+- Hourly forecast (next ~6 hours, from the 3-hour forecast API)
+- Daily forecast (next 5 days)
+- Celsius / Fahrenheit toggle button
+- All errors (city not found, bad API key, network issues) shown in the
+  GUI itself - never printed to a terminal the user won't see
 
-## Privacy Considerations
+## Notes
 
-This project processes the following data. Documented here as required by
-the internship checklist:
-
-| Data | What happens to it | Sent to |
-|---|---|---|
-| Microphone audio | Captured locally, streamed to Google's speech recognition API for transcription (via the `speech_recognition` library's default recognizer). Not stored on disk. | Google Speech-to-Text (external) |
-| City names (weather requests) | Sent as a query parameter to look up current conditions. | OpenWeatherMap API (external) |
-| Question text | Sent to look up general knowledge answers. | DuckDuckGo Instant Answer API (external) |
-| Email recipient/subject/body | Sent via SMTP to deliver the email. Credentials are read from local `config.json` and never transmitted except during SMTP login. | Your configured SMTP provider (e.g. Gmail) |
-| Custom commands | Stored in plaintext in local `config.json`. Not sent anywhere. | Local only |
-| Email credentials | Stored in plaintext in local `config.json`. **Use a dummy/test account only** - never your primary email. | Local only (never transmitted except SMTP auth) |
-
-**Recommendations if extending this project:** don't commit `config.json`
-with real credentials to version control; consider environment variables
-or a secrets manager for production use.
-
-## Feature Checklist Coverage
-
-- [x] Voice capture via microphone (`speech_recognition`)
-- [x] Greeting response
-- [x] Time / date on request
-- [x] Web search (opens browser)
-- [x] Graceful error handling with repeat-prompt
-- [x] Text-to-speech for all responses
-- [x] Natural language intent parsing (regex-based, handles free-form phrasing)
-- [x] Send email via voice (`smtplib`, dummy account)
-- [x] Timed reminders with audible alert (`threading.Timer` + beep)
-- [x] Live weather via OpenWeatherMap API
-- [x] General knowledge Q&A (DuckDuckGo Instant Answer API + local fallback)
-- [x] Custom commands addable via voice, persisted to `config.json`
-- [x] Privacy documentation (this section)
+- Uses OpenWeatherMap's free-tier `forecast` endpoint (3-hour steps) to
+  build both the hourly and daily views, since the free tier doesn't
+  include a dedicated daily-forecast endpoint.
+- If Pillow/icons fail to load (e.g. no internet), the app still shows all
+  text data - it just skips rendering the icon image.
