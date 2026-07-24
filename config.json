@@ -1,0 +1,13 @@
+{
+  "openweathermap_api_key": "YOUR_OPENWEATHERMAP_API_KEY",
+  "email": {
+    "sender_address": "your_dummy_account@gmail.com",
+    "app_password": "YOUR_16_CHAR_APP_PASSWORD",
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587
+  },
+  "custom_commands": {
+    "tell me a joke": "Why do programmers prefer dark mode? Because light attracts bugs.",
+    "who are you": "I am your Python voice assistant, built for the internship project."
+  }
+}
