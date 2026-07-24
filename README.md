@@ -1,46 +1,70 @@
-# Advanced Weather App
+# Advanced Chat Application
 
 **Submitted by:** Rohan
 **Track:** Python Programming
-**Task:** 4 — Weather App (Advanced Tier)
+**Task:** 5 — Chat Application (Advanced Tier)
 
-A tkinter GUI weather app with icons, hourly/daily forecasts, and a unit toggle.
+A multi-room chat app with a GUI client, user accounts, and message history,
+built on raw Python sockets (no external dependencies required).
 
 ## Setup
 
-1. Install dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
+No pip installs needed - everything used is in the Python standard library.
 
-2. Get a free API key at https://openweathermap.org/api and put it in
-   `config.json`:
-   ```json
-   { "openweathermap_api_key": "your_key_here" }
-   ```
-   Note: newly created OpenWeatherMap keys can take up to a couple of hours
-   to activate.
+**1. Start the server** (run this first, once):
+```
+python server.py
+```
+This creates `chat.db` (SQLite) on first run and starts listening on
+`127.0.0.1:5050`.
 
-3. Run:
-   ```
-   python weather_gui.py
-   ```
+**2. Start one or more clients** (run in separate terminals/machines-on-same-network):
+```
+python client.py
+```
 
-## Features
+## Using it
 
-- City search with "Get Weather" button
-- **Use My Location** button - auto-detects your city via IP address (ipinfo.io)
-- Current conditions with weather icon, temperature, humidity, wind
-- Hourly forecast (next ~6 hours, from the 3-hour forecast API)
-- Daily forecast (next 5 days)
-- Celsius / Fahrenheit toggle button
-- All errors (city not found, bad API key, network issues) shown in the
-  GUI itself - never printed to a terminal the user won't see
+1. Register a username/password, then log in.
+2. You'll land in the `general` room automatically.
+3. Click **Switch/Create Room** to join an existing room or create a new one
+   by typing a name that doesn't exist yet.
+4. Type a message and hit Enter or click Send.
+5. Use emoji shortcodes like `:smile:` `:fire:` `:heart:` `:tada:` `:thumbsup:`
+   — they render as Unicode emoji automatically.
+6. If the chat window loses focus and a new message arrives, the window
+   title changes and the system bell sounds as a notification.
 
-## Notes
+## Feature Checklist Coverage
 
-- Uses OpenWeatherMap's free-tier `forecast` endpoint (3-hour steps) to
-  build both the hourly and daily views, since the free tier doesn't
-  include a dedicated daily-forecast endpoint.
-- If Pillow/icons fail to load (e.g. no internet), the app still shows all
-  text data - it just skips rendering the icon image.
+- [x] Server listens for incoming connections (`server.py`)
+- [x] Client connects to server (`client.py`)
+- [x] Real-time bidirectional messaging
+- [x] Timestamp prefix on every message
+- [x] Graceful disconnect handling (other users notified)
+- [x] Runs on localhost
+- [x] GUI chat window (tkinter)
+- [x] Registration + login (SQLite, hashed passwords)
+- [x] Multiple rooms - create or join by name
+- [x] Message history loaded on room join
+- [x] Notification (title change + bell) when unfocused
+- [x] Emoji shortcode rendering
+- [x] Security transparency documentation (below)
+
+## Security & Data Transparency (required documentation)
+
+This is a learning project, **not production-secure software**. Be aware:
+
+| Aspect | What actually happens |
+|---|---|
+| **Transport encryption** | None. All messages travel over a **plain, unencrypted TCP socket**. Anyone on the same network with a packet sniffer could read message content in transit. |
+| **Password storage** | Passwords are **not** stored in plain text - they're hashed with SHA-256 plus a unique random salt per user before being saved to SQLite. |
+| **Message storage** | Message content is stored **in plain text** in `chat.db`. Anyone with file access to `chat.db` can read full chat history. |
+| **Authentication** | Username/password only, checked once at login. There is no session token or re-authentication - the connection itself is treated as the authenticated session. |
+| **Server trust** | The server has full plaintext access to every message that passes through it. |
+
+### If you wanted to make this production-ready, you'd need:
+- TLS (`ssl` module wrapping the socket) for transport encryption
+- A proper session/token system instead of trusting the raw connection
+- Encrypting message content at rest, or moving to end-to-end encryption
+- Rate limiting and input sanitization against malicious clients
